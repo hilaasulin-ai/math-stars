@@ -12353,7 +12353,9 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   }
   function Grid({ q: q2 }) {
     const pt = q2.point || [0, 0], rect = q2.rect;
-    const minX = rect ? Math.min(-1, rect[0] - 1) : Math.min(-4, pt[0] - 1), maxX = rect ? Math.max(1, rect[2] + 1) : Math.max(4, pt[0] + 1), minY = rect ? Math.min(-1, rect[1] - 1) : Math.min(-4, pt[1] - 1), maxY = rect ? Math.max(1, rect[3] + 1) : Math.max(4, pt[1] + 1);
+    const pts = q2.pts || (rect ? [] : [[pt[0], pt[1], "A"]]);
+    const axs = rect ? [rect[0] - 1, rect[2] + 1] : pts.flatMap((p) => [p[0] - 1, p[0] + 1]), ays = rect ? [rect[1] - 1, rect[3] + 1] : pts.flatMap((p) => [p[1] - 1, p[1] + 1]);
+    const minX = Math.min(rect ? -1 : -4, ...axs), maxX = Math.max(1, ...axs), minY = Math.min(rect ? -1 : -4, ...ays), maxY = Math.max(1, ...ays);
     const unit = Math.min(240 / (maxX - minX), 195 / (maxY - minY));
     const xx = (v2) => 35 + (v2 - minX) * unit, yy = (v2) => 225 - (v2 - minY) * unit;
     return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("svg", { className: "diagram", viewBox: "0 0 320 260", role: "img", "aria-label": rect ? `\u05DE\u05DC\u05D1\u05DF \u05D1\u05D9\u05DF x \u05E9\u05DC ${rect[0]} \u05E2\u05D3 ${rect[2]} \u05D5\u05D1\u05D9\u05DF y \u05E9\u05DC ${rect[1]} \u05E2\u05D3 ${rect[3]}` : `\u05E0\u05E7\u05D5\u05D3\u05D4 A \u05E9\u05E9\u05D9\u05E2\u05D5\u05E8\u05D9\u05D4 ${pt[0]}, ${pt[1]}`, children: [
@@ -12368,10 +12370,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("path", { d: `M 35 ${yy(0)} H 285 M ${xx(0)} 225 V 19`, stroke: "var(--ds-ink)", strokeWidth: "2" }),
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("text", { x: "294", y: yy(0) + 4, children: "x" }),
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("text", { x: xx(0) + 5, y: "16", children: "y" }),
-      rect ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("rect", { x: xx(rect[0]), y: yy(rect[3]), width: xx(rect[2]) - xx(rect[0]), height: yy(rect[1]) - yy(rect[3]), fill: "var(--ds-teal)", fillOpacity: ".2", stroke: "var(--ds-ink)", strokeWidth: "2" }) : /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(import_jsx_runtime21.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("circle", { cx: xx(pt[0]), cy: yy(pt[1]), r: "6", fill: "var(--ds-teal)", stroke: "var(--ds-ink)" }),
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("text", { x: xx(pt[0]) + 9, y: yy(pt[1]) - 8, children: "A" })
-      ] })
+      rect ? /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(import_jsx_runtime21.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("rect", { x: xx(rect[0]), y: yy(rect[3]), width: xx(rect[2]) - xx(rect[0]), height: yy(rect[1]) - yy(rect[3]), fill: "var(--ds-teal)", fillOpacity: ".2", stroke: "var(--ds-ink)", strokeWidth: "2" }),
+        (q2.L || []).map((nm, i) => /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("text", { x: xx(rect[[0, 2, 2, 0][i]]) + [-13, 13, 13, -13][i], y: yy(rect[[1, 1, 3, 3][i]]) + [16, 16, -9, -9][i], textAnchor: "middle", style: { fontSize: 16, fontWeight: 700 }, children: nm }, "c" + i))
+      ] }) : pts.map((p) => /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(import_jsx_runtime21.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("circle", { cx: xx(p[0]), cy: yy(p[1]), r: "6", fill: "var(--ds-teal)", stroke: "var(--ds-ink)" }),
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("text", { x: xx(p[0]) + 9, y: yy(p[1]) - 8, children: p[2] || "A" })
+      ] }, p[2] + "@" + p[0] + "," + p[1]))
     ] });
   }
   function Graph({ values, g }) {
@@ -12496,6 +12501,41 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       const pm = P(wide, 16);
       text(pm[0], pm[1], s.L[4], big, INK);
       vb = `-160 -145 320 290`;
+    } else if (s.t === "rays") {
+      const rl = 120;
+      s.ra.forEach((p) => { const e = P(p, rl); line(`M 0 0 L ${e[0]} ${e[1]}`, INK, 3); });
+      for (let i = 0; i + 1 < s.ra.length; i++) {
+        if (s.labs && s.labs[i]) {
+          line(arc(0, 0, s.ra[i], s.ra[i + 1], 30 + 6 * (i % 2)), TEAL, 2);
+          const mid = (s.ra[i] + s.ra[i + 1]) / 2, pp = P(mid, 62 + 10 * (i % 2));
+          text(pp[0], pp[1], s.labs[i], halo, TEAL);
+        }
+        if (s.ticks && s.ticks[i]) {
+          const mid = (s.ra[i] + s.ra[i + 1]) / 2;
+          for (let j = 0; j < s.ticks[i]; j++) {
+            const off = (j - (s.ticks[i] - 1) / 2) * 8;
+            const a2 = P(mid - 2.5, 44 + off), b2 = P(mid + 2.5, 58 + off);
+            line(`M ${a2[0]} ${a2[1]} L ${b2[0]} ${b2[1]}`, INK, 2.5);
+          }
+        }
+      }
+      if (s.outer) {
+        const a0 = s.ra[0], a1 = s.ra[s.ra.length - 1];
+        line(arc(0, 0, a0, a1, 84), INK, 1.5);
+        const pp = P((a0 + a1) / 2, 99);
+        text(pp[0], pp[1], s.outer, halo, INK);
+      }
+      s.ra.forEach((p, i) => { const e = P(p, rl + 16); text(e[0], e[1], s.L[i], big, INK); });
+      if (s.V) text(0, 30, s.V, big, INK);
+      const xs = s.ra.map((p) => P(p, rl + 30)[0]).concat([0]), ys = s.ra.map((p) => P(p, rl + 30)[1]).concat([0, 34]);
+      const x0 = Math.min(...xs) - 20, y0 = Math.min(...ys) - 24, x1 = Math.max(...xs) + 20, y1 = Math.max(...ys) + 10;
+      vb = `${x0} ${y0} ${x1 - x0} ${y1 - y0}`;
+    } else if (s.t === "turn") {
+      const R3 = 105;
+      [0, 90, 180, 270].forEach((p) => { const e = P(p, R3); line(`M ${-e[0]} ${-e[1]} L ${e[0]} ${e[1]}`, INK, 3); });
+      [[26, -26], [26, 26], [-26, 26], [-26, -26]].forEach((c) => { line(`M ${c[0]} 0 L ${c[0]} ${c[1]} L 0 ${c[1]}`, INK, 2); });
+      [45, 135, 225, 315].forEach((p) => { const pp = P(p, 62); text(pp[0], pp[1], "90\u00B0", halo, TEAL); });
+      vb = "-140 -135 280 290";
     } else {
       const n = s.t === "tri" ? 3 : 4;
       let pts;
@@ -12682,7 +12722,15 @@ var GUIDES23 = [
       kids.push(h("circle", { key: "c" + k++, cx: X(p[0]), cy: Y, r: 4.5, fill: p[1] === "0" ? INK : TEAL }));
       kids.push(h("text", { key: "t" + k++, x: X(p[0]), y: Y + 26, textAnchor: "middle", style: { fontSize: 16, fontWeight: 700 }, fill: INK }, p[1]));
     });
-    return h("figure", { className: "angle-figure" }, h("svg", { className: "diagram", viewBox: "0 0 320 100", role: "img", "aria-label": "\u05E6\u05D9\u05E8 \u05DE\u05E1\u05E4\u05E8\u05D9\u05DD" }, kids));
+    ((props.q && props.q.mv) || []).forEach((m, i) => {
+      const x1 = X(m[0]), x2 = X(m[1]), mx = (x1 + x2) / 2, up = 20 + 14 * i;
+      kids.push(h("path", { key: "m" + k++, d: `M ${x1} ${Y - 12} Q ${mx} ${Y - 12 - 2 * up} ${x2} ${Y - 12}`, stroke: TEAL, strokeWidth: 2.5, fill: "none" }));
+      const sg = m[1] > m[0] ? 1 : -1;
+      kids.push(h("path", { key: "a" + k++, d: `M ${x2} ${Y - 12} l ${-8 * sg} -5 M ${x2} ${Y - 12} l ${-8 * sg} 5`, stroke: TEAL, strokeWidth: 2.5, fill: "none", strokeLinecap: "round" }));
+      kids.push(h("text", { key: "mt" + k++, x: mx, y: Y - 22 - up, textAnchor: "middle", style: { fontSize: 14, fontWeight: 700 }, fill: TEAL }, m[2]));
+    });
+    const hasMv = props.q && props.q.mv && props.q.mv.length;
+    return h("figure", { className: "angle-figure" }, h("svg", { className: "diagram", viewBox: hasMv ? "0 -22 320 122" : "0 0 320 100", role: "img", "aria-label": "\u05E6\u05D9\u05E8 \u05DE\u05E1\u05E4\u05E8\u05D9\u05DD" }, kids));
   }
   function ScratchPad() {
     const st = (0, import_react23.useState)(false), open = st[0], setOpen = st[1];
@@ -12854,6 +12902,20 @@ var GUIDES23 = [
       setHint(false);
       setUsedHint(false);
     }
+    function skipToBonusAfter() {
+      if (!q2 || !topic || choice === null) return;
+      const cy2 = prog[topic]?.cycle || 0;
+      const used2 = used.includes(q2.id) ? used : [...used, q2.id];
+      const nq2 = pickQuestion(getQuestions(cy2), topic, 4, used2, String(cy2) + "b");
+      if (!nq2) { next(); return; }
+      setUsed(used2);
+      setCount(count + 1);
+      setLevel(4);
+      setQ(nq2);
+      setChoice(null);
+      setHint(false);
+      setUsedHint(false);
+    }
     function choose(i) {
       if (choice !== null || !q2 || !topic) return;
       setChoice(i);
@@ -12990,7 +13052,8 @@ var GUIDES23 = [
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { children: rtlNodes(q2.explain) }),
               choice !== q2.answer && /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { children: rtlNodes(q2.hint) }),
-              /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(W, { onClick: next, children: count === roundLen(topic) - 1 ? "\u05DC\u05E1\u05D9\u05D5\u05DD \u05D4\u05E1\u05D1\u05D1" : "\u05D4\u05D1\u05E0\u05EA\u05D9, \u05DC\u05E9\u05D0\u05DC\u05D4 \u05D4\u05D1\u05D0\u05D4" })
+              /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(W, { onClick: next, children: count === roundLen(topic) - 1 ? "\u05DC\u05E1\u05D9\u05D5\u05DD \u05D4\u05E1\u05D1\u05D1" : "\u05D4\u05D1\u05E0\u05EA\u05D9, \u05DC\u05E9\u05D0\u05DC\u05D4 \u05D4\u05D1\u05D0\u05D4" }),
+              level < 4 && count < roundLen(topic) - 1 && /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("button", { className: "hint file-hover-underline", style: { display: "block", marginTop: "0.4rem" }, onClick: skipToBonusAfter, children: "\u05E7\u05DC \u05DC\u05DB\u05DD? \u05E7\u05E4\u05E6\u05D5 \u05DC\u05E9\u05D0\u05DC\u05D5\u05EA \u05E7\u05E9\u05D5\u05EA \u05D9\u05D5\u05EA\u05E8" })
             ] }) }),
             choice === null && /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(import_jsx_runtime21.Fragment, { children: [
               /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("button", { className: "hint file-hover-underline", onClick: () => {
@@ -13000,7 +13063,7 @@ var GUIDES23 = [
               hint && /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "hint-text", children: rtlNodes(q2.hint) }),
               /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(GuideBox, { key: q2.id || q2.text, topic: q2.topic, text: (q2.text || "") + " " + (q2.math || ""), math: q2.math || "", lvl: q2.level || 1, hint2: q2.hint || "" }),
               /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(ScratchPad, { key: "sp" + (q2.id || q2.text) }),
-              level < 4 && /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("button", { className: "hint file-hover-underline", style: { display: "block", marginTop: "0.4rem" }, onClick: skipToBonus, children: "קל לי? קפצו לשאלות קשות יותר" })
+              level < 4 && /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("button", { className: "hint file-hover-underline", style: { display: "block", marginTop: "0.4rem" }, onClick: skipToBonus, children: "קל לכם? קפצו לשאלות קשות יותר" })
             ] })
           ] })
         ] })
